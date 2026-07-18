@@ -1,0 +1,68 @@
+# TradeVision Render PP-OCRv5 Server
+
+API для удалённого OCR игрового интерфейса.
+
+## Render
+
+Создайте GitHub-репозиторий и загрузите в корень:
+
+- `main.py`
+- `requirements.txt`
+- `.python-version`
+- `render.yaml`
+
+В Render создайте **Web Service** из этого репозитория.
+
+Если создаёте вручную:
+
+- Runtime: `Python 3`
+- Build Command: `pip install -r requirements.txt`
+- Start Command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
+
+Переменные окружения:
+
+- `OCR_API_KEY` — длинный случайный секрет
+- `OCR_LANG=ru`
+- `OCR_VERSION=PP-OCRv5`
+- `OCR_DEVICE=cpu`
+- `OCR_CPU_THREADS=2`
+- `PYTHON_VERSION=3.11.11`
+
+После запуска:
+
+- `GET /health`
+- `POST /warmup`
+- `POST /ocr`
+- `GET /docs`
+
+### Проверка
+
+```bash
+curl https://YOUR-SERVICE.onrender.com/health
+```
+
+```bash
+curl -X POST https://YOUR-SERVICE.onrender.com/warmup   -H "Authorization: Bearer YOUR_SECRET"
+```
+
+```bash
+curl -X POST https://YOUR-SERVICE.onrender.com/ocr   -H "Authorization: Bearer YOUR_SECRET"   -F "image=@crop.png"
+```
+
+Ответ `/ocr`:
+
+```json
+{
+  "ok": true,
+  "text": "Протоартефакт x10",
+  "items": [
+    {
+      "box": [[10, 20], [200, 20], [200, 50], [10, 50]],
+      "text": "Протоартефакт x10",
+      "confidence": 0.97
+    }
+  ]
+}
+```
+
+При первом `/warmup` или `/ocr` PaddleOCR может скачивать модели. На бесплатном CPU запуск и OCR могут быть медленными.

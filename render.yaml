@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: tradevision-ocr
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: OCR_LANG
+        value: ru
+      - key: OCR_VERSION
+        value: PP-OCRv5
+      - key: OCR_DEVICE
+        value: cpu
+      - key: OCR_CPU_THREADS
+        value: "2"
+      - key: OCR_API_KEY
+        sync: false
