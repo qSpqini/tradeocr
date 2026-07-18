@@ -66,3 +66,8 @@ curl -X POST https://YOUR-SERVICE.onrender.com/ocr   -H "Authorization: Bearer Y
 ```
 
 При первом `/warmup` или `/ocr` PaddleOCR может скачивать модели. На бесплатном CPU запуск и OCR могут быть медленными.
+
+
+## Build fix
+The service is pinned to Python 3.12.11 and PaddlePaddle 3.3.1.
+This avoids Render's current Python 3.14 default, for which PaddlePaddle wheels are not available.
