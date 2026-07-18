@@ -78,3 +78,13 @@ This avoids Render's current Python 3.14 default, for which PaddlePaddle wheels 
   `ConvertPirAttribute2RuntimeAttribute ... ArrayAttribute<DoubleAttribute>`.
 - Pinned `paddlepaddle==3.2.2` and `paddleocr==3.3.0`.
 - After updating Render, use **Clear build cache & deploy**.
+
+
+## 1.0.2 — exact compatibility pin
+- Exact pins: `paddlepaddle==3.2.0`, `paddleocr==3.3.3`.
+- `/health` now reports the actually installed PaddlePaddle/PaddleOCR versions.
+- Runtime logs print package versions before OCR initialization.
+- `enable_mkldnn=False` remains enabled.
+
+Deploy with **Clear build cache & deploy**. After deploy, verify `/health` reports exactly:
+`paddlepaddle_version: 3.2.0` and `paddleocr_version: 3.3.3`.

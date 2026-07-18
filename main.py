@@ -57,7 +57,17 @@ def get_ocr():
             return _ocr
 
         try:
+            import paddle
+            import paddleocr
             from paddleocr import PaddleOCR
+
+            print(
+                "Initializing OCR with "
+                f"paddlepaddle={getattr(paddle, '__version__', '?')} "
+                f"paddleocr={getattr(paddleocr, '__version__', '?')} "
+                "enable_mkldnn=False",
+                flush=True,
+            )
 
             _ocr = PaddleOCR(
                 lang=OCR_LANG,
@@ -187,14 +197,30 @@ def root() -> dict[str, Any]:
 
 @app.get("/health")
 def health() -> dict[str, Any]:
+    paddle_version = None
+    paddleocr_version = None
+    try:
+        import paddle
+        paddle_version = getattr(paddle, "__version__", None)
+    except Exception:
+        pass
+    try:
+        import paddleocr
+        paddleocr_version = getattr(paddleocr, "__version__", None)
+    except Exception:
+        pass
+
     return {
         "ok": True,
-        "version": APP_VERSION,
+        "version": "1.0.2",
         "model": OCR_VERSION,
         "lang": OCR_LANG,
         "device": OCR_DEVICE,
         "model_loaded": _ocr is not None,
         "model_error": _ocr_error,
+        "paddlepaddle_version": paddle_version,
+        "paddleocr_version": paddleocr_version,
+        "mkldnn_enabled": False,
     }
 
 
