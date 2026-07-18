@@ -71,3 +71,10 @@ curl -X POST https://YOUR-SERVICE.onrender.com/ocr   -H "Authorization: Bearer Y
 ## Build fix
 The service is pinned to Python 3.12.11 and PaddlePaddle 3.3.1.
 This avoids Render's current Python 3.14 default, for which PaddlePaddle wheels are not available.
+
+
+## 1.0.1 — oneDNN/PIR crash fix
+- `enable_mkldnn=False` to bypass the CPU oneDNN path that triggers
+  `ConvertPirAttribute2RuntimeAttribute ... ArrayAttribute<DoubleAttribute>`.
+- Pinned `paddlepaddle==3.2.2` and `paddleocr==3.3.0`.
+- After updating Render, use **Clear build cache & deploy**.
