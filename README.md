@@ -1,90 +1,61 @@
-# TradeVision Render PP-OCRv5 Server
+# TradeVision RapidOCR + ONNX Runtime Server
 
-API для удалённого OCR игрового интерфейса.
+Версия сервера без PaddlePaddle.
 
-## Render
+Используется:
 
-Создайте GitHub-репозиторий и загрузите в корень:
+- RapidOCR
+- ONNX Runtime CPU
+- PP-OCRv5 mobile detection
+- PP-OCRv5 East Slavic (`eslav`) mobile recognition
+- без text direction classifier для снижения RAM/CPU
 
-- `main.py`
-- `requirements.txt`
-- `.python-version`
-- `render.yaml`
-
-В Render создайте **Web Service** из этого репозитория.
-
-Если создаёте вручную:
-
-- Runtime: `Python 3`
-- Build Command: `pip install -r requirements.txt`
-- Start Command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
-
-Переменные окружения:
-
-- `OCR_API_KEY` — длинный случайный секрет
-- `OCR_LANG=ru`
-- `OCR_VERSION=PP-OCRv5`
-- `OCR_DEVICE=cpu`
-- `OCR_CPU_THREADS=2`
-- `PYTHON_VERSION=3.11.11`
-
-После запуска:
+API совместим с Trade Vision Bot Remote OCR:
 
 - `GET /health`
 - `POST /warmup`
 - `POST /ocr`
 - `GET /docs`
 
-### Проверка
+## Render
 
-```bash
-curl https://YOUR-SERVICE.onrender.com/health
+Замените старые файлы сервера файлами этого проекта.
+
+Build Command:
+
+```text
+pip install -r requirements.txt && python warm_models.py
 ```
 
-```bash
-curl -X POST https://YOUR-SERVICE.onrender.com/warmup   -H "Authorization: Bearer YOUR_SECRET"
+Start Command:
+
+```text
+uvicorn main:app --host 0.0.0.0 --port $PORT
 ```
 
-```bash
-curl -X POST https://YOUR-SERVICE.onrender.com/ocr   -H "Authorization: Bearer YOUR_SECRET"   -F "image=@crop.png"
+Environment:
+
+```text
+PYTHON_VERSION=3.12.11
+OCR_API_KEY=ВАШ_СЕКРЕТ
+OCR_REC_LANG=eslav
+OCR_TEXT_SCORE=0.35
+OCR_LOG_LEVEL=info
 ```
 
-Ответ `/ocr`:
+После замены сделайте:
 
-```json
-{
-  "ok": true,
-  "text": "Протоартефакт x10",
-  "items": [
-    {
-      "box": [[10, 20], [200, 20], [200, 50], [10, 50]],
-      "text": "Протоартефакт x10",
-      "confidence": 0.97
-    }
-  ]
-}
+```text
+Manual Deploy -> Clear build cache & deploy
 ```
 
-При первом `/warmup` или `/ocr` PaddleOCR может скачивать модели. На бесплатном CPU запуск и OCR могут быть медленными.
+Модели подготавливаются уже на этапе build через `warm_models.py`, чтобы runtime не пытался скачивать их при первом игровом OCR.
 
+После деплоя:
 
-## Build fix
-The service is pinned to Python 3.12.11 and PaddlePaddle 3.3.1.
-This avoids Render's current Python 3.14 default, for which PaddlePaddle wheels are not available.
+1. `/health`
+2. `/warmup`
+3. тест `/ocr`
+4. запуск бота
 
-
-## 1.0.1 — oneDNN/PIR crash fix
-- `enable_mkldnn=False` to bypass the CPU oneDNN path that triggers
-  `ConvertPirAttribute2RuntimeAttribute ... ArrayAttribute<DoubleAttribute>`.
-- Pinned `paddlepaddle==3.2.2` and `paddleocr==3.3.0`.
-- After updating Render, use **Clear build cache & deploy**.
-
-
-## 1.0.2 — exact compatibility pin
-- Exact pins: `paddlepaddle==3.2.0`, `paddleocr==3.3.3`.
-- `/health` now reports the actually installed PaddlePaddle/PaddleOCR versions.
-- Runtime logs print package versions before OCR initialization.
-- `enable_mkldnn=False` remains enabled.
-
-Deploy with **Clear build cache & deploy**. After deploy, verify `/health` reports exactly:
-`paddlepaddle_version: 3.2.0` and `paddleocr_version: 3.3.3`.
+Текущий бот 2.8.3 менять не требуется: формат `/ocr` сохранён.
