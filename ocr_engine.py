@@ -25,7 +25,21 @@ def build_engine():
             return _engine
 
         try:
-            from rapidocr import RapidOCR
+            from rapidocr import (
+                EngineType,
+                LangDet,
+                LangRec,
+                ModelType,
+                OCRVersion,
+                RapidOCR,
+            )
+
+            rec_lang_name = os.getenv("OCR_REC_LANG", "eslav").strip().lower()
+            rec_lang_map = {
+                "eslav": LangRec.ESLAV,
+                "cyrillic": LangRec.CYRILLIC,
+            }
+            rec_lang = rec_lang_map.get(rec_lang_name, LangRec.ESLAV)
 
             params = {
                 "Global.model_root_dir": str(MODEL_ROOT),
@@ -35,15 +49,15 @@ def build_engine():
                 "Global.text_score": float(os.getenv("OCR_TEXT_SCORE", "0.35")),
                 "Global.log_level": os.getenv("OCR_LOG_LEVEL", "info"),
 
-                "Det.engine_type": "onnxruntime",
-                "Det.lang_type": "ch",
-                "Det.model_type": "mobile",
-                "Det.ocr_version": "PP-OCRv5",
+                "Det.engine_type": EngineType.ONNXRUNTIME,
+                "Det.lang_type": LangDet.CH,
+                "Det.model_type": ModelType.MOBILE,
+                "Det.ocr_version": OCRVersion.PPOCRV5,
 
-                "Rec.engine_type": "onnxruntime",
-                "Rec.lang_type": os.getenv("OCR_REC_LANG", "eslav"),
-                "Rec.model_type": "mobile",
-                "Rec.ocr_version": "PP-OCRv5",
+                "Rec.engine_type": EngineType.ONNXRUNTIME,
+                "Rec.lang_type": rec_lang,
+                "Rec.model_type": ModelType.MOBILE,
+                "Rec.ocr_version": OCRVersion.PPOCRV5,
             }
 
             _engine = RapidOCR(params=params)

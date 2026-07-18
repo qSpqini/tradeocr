@@ -59,3 +59,16 @@ Manual Deploy -> Clear build cache & deploy
 4. запуск бота
 
 Текущий бот 2.8.3 менять не требуется: формат `/ocr` сохранён.
+
+
+## 2.0.1 — RapidOCR Enum API fix
+RapidOCR 3.x требует enum-значения при передаче параметров программно.
+Исправлено:
+- `EngineType.ONNXRUNTIME`
+- `LangDet.CH`
+- `LangRec.ESLAV` / `LangRec.CYRILLIC`
+- `ModelType.MOBILE`
+- `OCRVersion.PPOCRV5`
+
+Также RapidOCR обновлён до `3.8.4`.
+После загрузки файлов используйте **Clear build cache & deploy**.
